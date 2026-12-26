@@ -3,6 +3,7 @@ from flask import Flask, request
 from app.auth import issue_token, login
 from app.db import delete_order, find_user
 from app.orders import export_receipt, load_rules, read_receipt
+from app.payments import refund_order, send_receipt_email
 
 app = Flask(__name__)
 
@@ -37,6 +38,18 @@ def export_view():
 @app.route("/rules", methods=["POST"])
 def rules_view():
     return {"rules": load_rules(request.get_data(as_text=True))}
+
+
+@app.route("/refund", methods=["POST"])
+def refund_view():
+    data = request.get_json()
+    return refund_order(data["order_id"], data["amount"], data["reason"])
+
+
+@app.route("/email-receipt", methods=["POST"])
+def email_view():
+    data = request.get_json()
+    return {"result": send_receipt_email(data["email"], data["subject"])}
 
 
 if __name__ == "__main__":
